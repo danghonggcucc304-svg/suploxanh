@@ -1,0 +1,74 @@
+<div id="col-right">
+                <div class="match-item" data-id="2" onclick="selectNode(this, 'right')">Quyển sách</div>
+                <div class="match-item" data-id="1" onclick="selectNode(this, 'right')">Quả táo</div>
+            </div>
+        </div>
+    </div>
+
+    <button onclick="submitQuiz()">Kiểm tra kết quả ngay!</button>
+</div>
+
+<audio id="sound-correct" src="https://assets.mixkit.co/active_storage/sfx/2000/2000-preview.mp3"></audio>
+<audio id="sound-wrong" src="https://assets.mixkit.co/active_storage/sfx/2003/2003-preview.mp3"></audio>
+<audio id="sound-finish" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.mp3"></audio>
+
+<script>
+    let selectedLeft = null;
+    let matches = [];
+    
+    // Khai báo các đối tượng âm thanh
+    const sndCorrect = document.getElementById('sound-correct');
+    const sndWrong = document.getElementById('sound-wrong');
+    const sndFinish = document.getElementById('sound-finish');
+
+    function selectNode(el, side) {
+        if (el.classList.contains('matched')) return;
+
+        if (side === 'left') {
+            document.querySelectorAll('#col-left .match-item').forEach(i => i.classList.remove('selected'));
+            selectedLeft = el;
+            el.classList.add('selected');
+        } else if (selectedLeft) {
+            if (selectedLeft.dataset.id === el.dataset.id) {
+                // CHỌN ĐÚNG
+                sndCorrect.currentTime = 0; // Chơi lại từ đầu nếu click nhanh
+                sndCorrect.play();
+                
+                el.classList.add('matched');
+                selectedLeft.classList.add('matched');
+                matches.push(el.dataset.id);
+                selectedLeft = null;
+            } else {
+                // CHỌN SAI
+                sndWrong.currentTime = 0;
+                sndWrong.play();
+                
+                alert("Opps! Thử lại nhé bạn súp lơ...");
+                selectedLeft.classList.remove('selected');
+                selectedLeft = null;
+            }
+        }
+    }
+
+    function submitQuiz() {
+        let score = 0;
+        
+        // Check Q1
+        const q1Res = Array.from(document.querySelectorAll('.q1:checked')).map(e => e.value);
+        if (JSON.stringify(q1Res.sort()) === JSON.stringify(['earth', 'mars'].sort())) score++;
+        
+        // Check Q2
+        const q2Res = document.getElementById('q2-input').value.trim().toLowerCase();
+        if (q2Res === "hà nội" || q2Res === "ha noi") score++;
+        
+        // Check Q3
+        if (matches.length === 2) score++;
+
+        // Âm thanh hoàn thành
+        sndFinish.play();
+        alert("🌸 Chúc mừng bạn súp lơ! Bạn đã đúng " + score + "/3 câu!");
+    }
+</script>
+
+</body>
+</html>
